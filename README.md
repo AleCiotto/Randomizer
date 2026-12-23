@@ -19,3 +19,14 @@ npm run typecheck # Check TypeScript and Vue templates
 npm run build     # Build the production site in dist/
 npm run preview   # Preview the production build locally
 ```
+
+## GitHub Pages
+
+The site is published at `https://aleciotto.github.io/Randomizer/`. The deployment workflow sets Vite's base to `/Randomizer/`; update it there if the repository name or deployment URL changes. Local development and builds use `/` by default.
+
+To preview the GitHub Pages build locally:
+
+```sh
+npm run build -- --base=/Randomizer/
+npm run preview -- --base=/Randomizer/
+```
