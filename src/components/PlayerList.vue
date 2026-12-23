@@ -90,3 +90,5 @@ const emit = defineEmits<{
     <div v-if="scoreError" id="score-error" class="error-message" role="alert">{{ scoreError }}</div>
   </q-card>
 </template>
+
+<style scoped lang="scss" src="./PlayerList.scss"></style>

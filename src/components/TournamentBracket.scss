@@ -1,0 +1,50 @@
+@use '../styles/shared';
+
+.tournament-panel {
+  margin: 0 0 35px;
+  padding: 28px;
+  border: 1px solid #eceef6;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 12px 35px rgba(49, 52, 97, .045);
+
+  h2 {
+    margin: 7px 0;
+    color: #282b49;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -.04em;
+  }
+
+  > .q-checkbox {
+    margin: 16px 0 0;
+    color: #555a76;
+    font-size: .85rem;
+  }
+}
+
+.eyebrow {
+  @include shared.eyebrow;
+}
+
+.helper-text {
+  @include shared.helper-text;
+}
+
+.bracket-start {
+  display: block;
+  margin-top: 18px;
+  padding: 8px 18px;
+  border-radius: 9px;
+  background: #6c60df;
+  color: white;
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+@media (max-width: 680px) {
+  .tournament-panel {
+    padding: 22px;
+  }
+}

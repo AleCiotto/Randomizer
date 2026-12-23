@@ -1,0 +1,90 @@
+@use '../styles/shared';
+
+@include shared.form-panel;
+
+.count-badge {
+  @include shared.badge;
+}
+
+.player-list {
+  display: grid;
+  gap: 10px;
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-number {
+  color: #b6b9ca;
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+.player-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.score-input {
+  flex: 0 0 64px;
+  width: 64px;
+}
+
+.remove-button {
+  width: 34px;
+  min-height: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: #a4a8ba;
+  font-size: 1.35rem;
+  line-height: 1;
+
+  &:hover {
+    color: #ba5371;
+    background: #fff1f4;
+  }
+}
+
+.add-button {
+  width: 100%;
+  height: auto;
+  margin: 18px 0 0;
+  padding: 12px;
+  border: 1px dashed #d5d1f6;
+  border-radius: 9px;
+  background: #faf9ff;
+  box-shadow: none;
+  color: #7164dc;
+  font-size: .8rem;
+  font-weight: 700;
+
+  &:hover {
+    background: #f0eeff;
+  }
+}
+
+.add-icon {
+  margin-right: 4px;
+  font-size: 1.1rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

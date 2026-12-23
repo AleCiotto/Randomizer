@@ -1,13 +1,39 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { QBadge, QBtn, QCard } from 'quasar'
+import { getTeamName, validateTeamName } from '../teamNames'
 import type { Player, TeamResult } from '../types'
+import CancelIcon from './icons/CancelIcon.vue'
+import ConfirmIcon from './icons/ConfirmIcon.vue'
+import EditIcon from './icons/EditIcon.vue'
 
 const props = defineProps<{
   result: TeamResult
+  teamNames: readonly string[]
+}>()
+
+const emit = defineEmits<{
+  'rename-team': [teamId: number, name: string]
 }>()
 
 const copyMessage = ref('')
+const editingTeam = ref<number | null>(null)
+const draftName = ref('')
+const nameError = computed(() =>
+  editingTeam.value === null ? '' : validateTeamName(props.teamNames, editingTeam.value, draftName.value))
+
+function editTeam(teamId: number) {
+  draftName.value = getTeamName(props.teamNames, teamId)
+  editingTeam.value = teamId
+}
+
+function saveTeamName() {
+  if (editingTeam.value === null) throw new Error('No team is being renamed.')
+  if (nameError.value) return
+  emit('rename-team', editingTeam.value, draftName.value.trim())
+  editingTeam.value = null
+  copyMessage.value = ''
+}
 
 function totalScore(team: Player[]): number {
   return team.reduce((sum, player) => {
@@ -17,8 +43,12 @@ function totalScore(team: Player[]): number {
 }
 
 async function copyTeams() {
-  const text = props.result.teams.map((team, index) =>
-    `Team ${index + 1}\n${team.map(player => `- ${player.name}`).join('\n')}`).join('\n\n')
+  const formattedTeams = props.result.teams.map((team, index) => {
+    const name = getTeamName(props.teamNames, index + 1)
+    const players = team.map(player => `- ${player.name}`).join('\n')
+    return `${name}\n${players}`
+  })
+  const text = formattedTeams.join('\n\n')
 
   if (!navigator.clipboard?.writeText) {
     copyMessage.value = 'Copy is unavailable in this browser.'
@@ -47,9 +77,61 @@ async function copyTeams() {
     <div class="team-grid">
       <q-card v-for="(team, index) in result.teams" :key="index" tag="article" bordered class="team-card">
         <div class="team-title">
-          <h3>Team {{ index + 1 }}</h3>
-          <span>{{ team.length }} {{ team.length === 1 ? 'player' : 'players' }}</span>
+          <div class="team-name-heading" :class="{ 'team-name-heading--editing': editingTeam === index + 1 }">
+            <h3>
+              <input
+                v-if="editingTeam === index + 1"
+                v-model="draftName"
+                class="team-name-input"
+                type="text"
+                autofocus
+                :aria-label="`Name for ${getTeamName(teamNames, index + 1)}`"
+                :aria-invalid="nameError ? 'true' : 'false'"
+                :aria-describedby="nameError ? 'team-name-error' : undefined"
+                @keydown.enter.prevent="saveTeamName"
+                @keydown.esc.prevent="editingTeam = null"
+              >
+              <template v-else>{{ getTeamName(teamNames, index + 1) }}</template>
+            </h3>
+            <template v-if="editingTeam === index + 1">
+              <q-btn
+                type="button"
+                flat
+                round
+                dense
+                class="team-name-action team-name-save"
+                :disable="Boolean(nameError)"
+                aria-label="Save team name"
+                title="Save team name"
+                @click="saveTeamName"
+              ><ConfirmIcon /></q-btn>
+              <q-btn
+                type="button"
+                flat
+                round
+                dense
+                class="team-name-action team-name-cancel"
+                aria-label="Cancel renaming"
+                title="Cancel renaming"
+                @click="editingTeam = null"
+              ><CancelIcon /></q-btn>
+            </template>
+            <q-btn
+              v-else
+              type="button"
+              flat
+              round
+              dense
+              class="team-name-action team-name-rename"
+              :disable="editingTeam !== null"
+              :aria-label="`Rename ${getTeamName(teamNames, index + 1)}`"
+              :title="`Rename ${getTeamName(teamNames, index + 1)}`"
+              @click="editTeam(index + 1)"
+            ><EditIcon /></q-btn>
+          </div>
+          <span v-if="editingTeam !== index + 1">{{ team.length }} {{ team.length === 1 ? 'player' : 'players' }}</span>
         </div>
+        <p v-if="editingTeam === index + 1 && nameError" id="team-name-error" class="team-name-error" role="alert">{{ nameError }}</p>
         <p v-if="result.mode === 'balanced'" class="team-score">Total score: {{ totalScore(team) }}</p>
         <ul>
           <li v-for="player in team" :key="player.id">
@@ -65,3 +147,5 @@ async function copyTeams() {
     <p v-if="copyMessage" class="copy-message" role="status">{{ copyMessage }}</p>
   </section>
 </template>
+
+<style scoped lang="scss" src="./TeamResults.scss"></style>

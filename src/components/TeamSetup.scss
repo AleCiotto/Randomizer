@@ -1,0 +1,55 @@
+@use '../styles/shared';
+
+@include shared.form-panel;
+
+.team-label {
+  display: block;
+  margin-bottom: 9px;
+  color: #555a76;
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.strategy-options {
+  display: grid;
+  gap: 3px;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+  color: #555a76;
+  font-size: .8rem;
+
+  legend {
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+}
+
+.generate-button {
+  width: 100%;
+  height: auto;
+  margin: 27px 0 0;
+  padding: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #6c60df;
+  color: white;
+  font-size: .88rem;
+  font-weight: 700;
+  box-shadow: 0 7px 16px rgba(108, 96, 223, .22);
+
+  :deep(.q-btn__content) {
+    gap: 10px;
+  }
+
+  &:hover {
+    background: #574bc9;
+  }
+}
+
+.privacy-note {
+  margin: 15px 0 0;
+  text-align: center;
+  color: #a2a5b8;
+  font-size: .72rem;
+}

@@ -1,5 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { createBalancedTeams, createSeededTeams, createTeams } from './teams'
+import { namesForTeams, validateTeamName } from './teamNames'
 import type { AdvancedStrategy, Player, TeamResult } from './types'
 
 function hasValidScore(player: Player): player is Player & { score: number } {
@@ -16,6 +17,7 @@ export function useTeamGenerator() {
   const advanced = ref(false)
   const strategy = ref<AdvancedStrategy>('balanced')
   const result = ref<TeamResult | null>(null)
+  const teamNames = ref<string[]>([])
   const generation = ref(0)
   const error = ref('')
   const errorField = ref<'' | 'players' | 'teams' | 'scores'>('')
@@ -54,6 +56,12 @@ export function useTeamGenerator() {
     players.value = players.value.filter(player => player.id !== id)
   }
 
+  function renameTeam(teamId: number, name: string) {
+    const validationError = validateTeamName(teamNames.value, teamId, name)
+    if (validationError) throw new RangeError(validationError)
+    teamNames.value[teamId - 1] = name.trim()
+  }
+
   function generateTeams() {
     const count = Number(teamCount.value)
     const activePlayers = players.value.filter(player => player.name.trim()).map(player => ({
@@ -88,13 +96,14 @@ export function useTeamGenerator() {
     } else {
       result.value = { teams: createTeams(activePlayers, count), mode: 'random' }
     }
+    teamNames.value = namesForTeams(count, teamNames.value)
     error.value = ''
     errorField.value = ''
     generation.value++
   }
 
   return {
-    players, teamCount, advanced, strategy, result, generation, error, errorField, playerNames,
-    addPlayer, updatePlayer, updateScore, updateSeeded, removePlayer, generateTeams,
+    players, teamCount, advanced, strategy, result, teamNames, generation, error, errorField, playerNames,
+    addPlayer, updatePlayer, updateScore, updateSeeded, removePlayer, renameTeam, generateTeams,
   }
 }

@@ -1,0 +1,124 @@
+@mixin surface {
+  margin: 0;
+  background: white;
+  border: 1px solid #eceef6;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(49, 52, 97, .045);
+}
+
+@mixin eyebrow {
+  color: #7164dc;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+@mixin badge {
+  height: auto;
+  margin-left: auto;
+  padding: 6px 10px;
+  border-radius: 7px;
+  color: #786ce1;
+  background: #f3f1ff;
+  font-size: .68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+@mixin helper-text {
+  margin: 10px 0 0;
+  color: #999cb0;
+  font-size: .75rem;
+  line-height: 1.55;
+}
+
+@mixin error-message {
+  margin-top: 15px;
+  color: #a8334e;
+  font-size: .82rem;
+}
+
+@mixin form-panel {
+  .app-panel {
+    @include surface;
+    padding: 28px;
+
+    :deep(.q-field--outlined .q-field__control) {
+      height: 46px;
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 9px;
+      background: #fafbfe;
+
+      &::before {
+        border: 1px solid #e8eaf2;
+        border-radius: 9px;
+      }
+    }
+
+    :deep(.q-field--outlined.q-field--highlighted .q-field__control::after) {
+      border-color: #8175eb;
+    }
+
+    :deep(.q-field__native) {
+      min-height: 46px;
+      padding: 0;
+      color: #30334f;
+      font-size: .88rem;
+    }
+  }
+
+  .panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 26px;
+
+    h2 {
+      margin: 0;
+      color: #282b49;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -.02em;
+    }
+
+    p {
+      margin: 3px 0 0;
+      color: #999cb0;
+      font-size: .78rem;
+    }
+  }
+
+  .heading-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: #f0efff;
+    color: #6f62df;
+    font-size: .8rem;
+    font-weight: 800;
+
+    &.purple {
+      background: #fceef5;
+      color: #cb75a6;
+    }
+  }
+
+  .helper-text {
+    @include helper-text;
+  }
+
+  .error-message {
+    @include error-message;
+  }
+
+  @media (max-width: 680px) {
+    .app-panel {
+      padding: 22px;
+    }
+  }
+}

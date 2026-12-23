@@ -7,8 +7,8 @@ import TournamentBracket from './components/TournamentBracket.vue'
 import { useTeamGenerator } from './useTeamGenerator'
 
 const {
-  players, teamCount, advanced, strategy, result, generation, error, errorField, playerNames,
-  addPlayer, updatePlayer, updateScore, updateSeeded, removePlayer, generateTeams,
+  players, teamCount, advanced, strategy, result, teamNames, generation, error, errorField, playerNames,
+  addPlayer, updatePlayer, updateScore, updateSeeded, removePlayer, renameTeam, generateTeams,
 } = useTeamGenerator()
 </script>
 
@@ -55,11 +55,13 @@ const {
       </form>
 
       <template v-if="result">
-        <TeamResults :key="generation" :result="result" />
-        <TournamentBracket v-show="advanced" :key="generation" :team-count="result.teams.length" />
+        <TeamResults :key="generation" :result="result" :team-names="teamNames" @rename-team="renameTeam" />
+        <TournamentBracket v-show="advanced" :key="generation" :team-names="teamNames" />
       </template>
     </main>
 
     <footer>Made for playing together <span aria-hidden="true">✦</span></footer>
   </div>
 </template>
+
+<style scoped lang="scss" src="./App.scss"></style>

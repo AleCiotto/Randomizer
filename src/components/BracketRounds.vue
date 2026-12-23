@@ -2,10 +2,13 @@
 import { computed, toRef } from 'vue'
 import { QBtn } from 'quasar'
 import type { Bracket, BracketSource } from '../bracket'
+import { getTeamName } from '../teamNames'
+import TrophyIcon from './icons/TrophyIcon.vue'
 import { useBracketConnectors } from './useBracketConnectors'
 
 const props = defineProps<{
   bracket: Bracket
+  teamNames: readonly string[]
   title: string
   highlightWinner?: boolean
 }>()
@@ -54,10 +57,10 @@ function slotLabel(source: BracketSource | null | undefined): string {
                       'bracket-team--champion': highlightWinner && roundIndex === bracket.rounds.length - 1 && team === bracket.champion,
                     }"
                     :disable="match.automatic || match.slots.some(slot => typeof slot !== 'number')"
-                    :aria-label="`Select Team ${team} as winner of ${title}, round ${roundIndex + 1}, match ${matchIndex + 1}`"
+                    :aria-label="`Select ${getTeamName(teamNames, team)} as winner of ${title}, round ${roundIndex + 1}, match ${matchIndex + 1}`"
                     :aria-pressed="match.winner === team"
                     @click="emit('select', match.id, team)"
-                  >Team {{ team }}<span v-if="highlightWinner && roundIndex === bracket.rounds.length - 1 && team === bracket.champion" class="bracket-champion-star" aria-hidden="true">✦</span></q-btn>
+                  >{{ getTeamName(teamNames, team) }}<span v-if="highlightWinner && roundIndex === bracket.rounds.length - 1 && team === bracket.champion" class="bracket-champion-star" aria-hidden="true">✦</span></q-btn>
                   <span v-else class="bracket-placeholder">{{ team === null ? 'Bye' : slotLabel(match.sources?.[slotIndex]) }}</span>
                 </template>
               </div>
@@ -67,11 +70,11 @@ function slotLabel(source: BracketSource | null | undefined): string {
       </div>
     </div>
     <p v-if="bracket.champion !== undefined" class="bracket-champion" :class="{ 'bracket-champion--featured': highlightWinner }" role="status">
-      <svg v-if="highlightWinner" class="bracket-champion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M8 3h8v4a4 4 0 0 1-8 0V3ZM8 5H5v2a4 4 0 0 0 4 4M16 5h3v2a4 4 0 0 1-4 4M12 11v5m-4 3h8m-6-3h4v3h-4" />
-      </svg>
-      <span>Winner: Team {{ bracket.champion }}</span>
+      <TrophyIcon v-if="highlightWinner" class="bracket-champion-icon" />
+      <span>Winner: {{ getTeamName(teamNames, bracket.champion) }}</span>
     </p>
     <p v-else-if="!bracket.rounds.length" class="helper-text">Waiting for a team.</p>
   </div>
 </template>
+
+<style scoped lang="scss" src="./BracketRounds.scss"></style>

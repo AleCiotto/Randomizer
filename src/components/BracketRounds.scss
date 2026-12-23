@@ -1,0 +1,213 @@
+@use '../styles/shared';
+
+.bracket-section {
+  margin-top: 26px;
+
+  h3 {
+    margin: 0 0 14px;
+    color: #282b49;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+}
+
+.bracket-rounds {
+  --bracket-gap: 40px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.bracket-diagram {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: var(--bracket-gap);
+  width: max-content;
+  min-width: 100%;
+}
+
+.bracket-connectors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+
+  path {
+    fill: none;
+    stroke: #b6addc;
+    stroke-width: 2;
+  }
+}
+
+.bracket-round {
+  display: flex;
+  flex: 1 0 180px;
+  flex-direction: column;
+  width: 180px;
+  min-width: 180px;
+
+  h4 {
+    margin: 0 0 10px;
+    color: #8589a2;
+    font-size: .72rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+}
+
+.bracket-matches {
+  display: grid;
+  flex: 1;
+  grid-auto-rows: 1fr;
+}
+
+.bracket-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 6px 0;
+}
+
+.bracket-match {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #eceef6;
+  border-radius: 10px;
+  background: #fafbfe;
+
+  &--champion {
+    border-color: #e3c36c;
+    background: #fffcf3;
+    box-shadow: 0 4px 14px rgba(151, 110, 22, .1);
+  }
+
+  p {
+    margin: 0 0 2px;
+    color: #999cb0;
+    font-size: .7rem;
+    font-weight: 700;
+  }
+}
+
+.bracket-diagram:not(.bracket-progressive) {
+  .bracket-round:not(:last-child) .bracket-node::before,
+  .bracket-round:not(:last-child) .bracket-node::after,
+  .bracket-round:not(:first-child) .bracket-match::before {
+    position: absolute;
+    content: '';
+    pointer-events: none;
+  }
+
+  .bracket-round:not(:last-child) .bracket-node::before {
+    right: calc(var(--bracket-gap) / -2);
+    top: 50%;
+    bottom: 0;
+    border-right: 2px solid #b6addc;
+  }
+
+  .bracket-round:not(:last-child) .bracket-node:nth-child(even)::before {
+    top: 0;
+    bottom: 50%;
+  }
+
+  .bracket-round:not(:last-child) .bracket-node::after {
+    left: 100%;
+    top: 50%;
+    width: calc(var(--bracket-gap) / 2);
+    border-top: 2px solid #b6addc;
+  }
+
+  .bracket-round:not(:first-child) .bracket-match::before {
+    right: 100%;
+    top: 50%;
+    width: calc(var(--bracket-gap) / 2);
+    border-top: 2px solid #b6addc;
+  }
+}
+
+.bracket-team {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 34px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  color: #555a76;
+  font-size: .8rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  :deep(.q-btn__content) {
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  &.bracket-winner {
+    background: #eeecff;
+    color: #6357d4;
+    font-weight: 700;
+  }
+
+  &.bracket-team--champion {
+    background: #f9e9b9;
+    color: #674606;
+  }
+}
+
+.bracket-champion-star {
+  margin-left: auto;
+  color: #9d6d0f;
+}
+
+.bracket-placeholder {
+  padding: 8px;
+  color: #999cb0;
+  font-size: .8rem;
+}
+
+.bracket-champion {
+  min-width: 0;
+  max-width: 100%;
+  margin: 10px 0 0;
+  color: #6357d4;
+  font-size: .85rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+
+  span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &--featured {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 13px;
+    border: 1px solid #e3c36c;
+    border-radius: 10px;
+    background: #fffae9;
+    color: #674606;
+  }
+}
+
+.bracket-champion-icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  color: #a57413;
+}
+
+.helper-text {
+  @include shared.helper-text;
+}

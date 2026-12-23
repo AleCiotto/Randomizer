@@ -51,3 +51,5 @@ const emit = defineEmits<{
     <p class="privacy-note"><span aria-hidden="true">✳</span> Your players stay in this browser.</p>
   </q-card>
 </template>
+
+<style scoped lang="scss" src="./TeamSetup.scss"></style>
