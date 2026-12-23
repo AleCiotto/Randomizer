@@ -1,65 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { QToggle } from 'quasar'
 import PlayerList from './components/PlayerList.vue'
 import TeamResults from './components/TeamResults.vue'
 import TeamSetup from './components/TeamSetup.vue'
-import { createTeams } from './teams'
+import TournamentBracket from './components/TournamentBracket.vue'
+import { useTeamGenerator } from './useTeamGenerator'
 
-let nextPlayerId = 3
-const players = ref([
-  { id: 1, name: '' },
-  { id: 2, name: '' },
-])
-const teamCount = ref('')
-const teams = ref<string[][]>([])
-const error = ref('')
-const errorField = ref<'' | 'players' | 'teams'>('')
-const playerNames = computed(() => players.value.map(player => player.name.trim()).filter(Boolean))
-
-watch([playerNames, teamCount], () => {
-  const count = Number(teamCount.value)
-  if (
-    (errorField.value === 'players' && playerNames.value.length > 0) ||
-    (errorField.value === 'teams' && Number.isInteger(count) && count >= 1 && count <= playerNames.value.length)
-  ) {
-    error.value = ''
-    errorField.value = ''
-  }
-})
-
-function addPlayer() {
-  players.value.push({ id: nextPlayerId++, name: '' })
-}
-
-function updatePlayer(id: number, name: string) {
-  players.value = players.value.map(player => player.id === id ? { ...player, name } : player)
-}
-
-function removePlayer(id: number) {
-  players.value = players.value.filter(player => player.id !== id)
-}
-
-function generateTeams() {
-  const count = Number(teamCount.value)
-
-  if (playerNames.value.length === 0) {
-    error.value = 'Add at least one player name to get started.'
-    errorField.value = 'players'
-    teams.value = []
-    return
-  }
-
-  if (!Number.isInteger(count) || count < 1 || count > playerNames.value.length) {
-    error.value = 'Choose a whole number of teams between 1 and the number of players.'
-    errorField.value = 'teams'
-    teams.value = []
-    return
-  }
-
-  error.value = ''
-  errorField.value = ''
-  teams.value = createTeams(playerNames.value, count)
-}
+const {
+  players, teamCount, advanced, strategy, result, generation, error, errorField, playerNames,
+  addPlayer, updatePlayer, updateScore, updateSeeded, removePlayer, generateTeams,
+} = useTeamGenerator()
 </script>
 
 <template>
@@ -79,19 +29,35 @@ function generateTeams() {
         <p>Add your players, choose how many teams you need, and let the shuffle do its thing.</p>
       </div>
 
+      <div class="advanced-switch">
+        <q-toggle v-model="advanced" label="Advanced mode" color="deep-purple" />
+      </div>
+
       <form class="workspace" novalidate @submit.prevent="generateTeams">
         <PlayerList
           :players="players"
           :player-count="playerNames.length"
           :error="errorField === 'players' ? error : ''"
+          :score-error="errorField === 'scores' ? error : ''"
+          :mode="advanced ? strategy : 'random'"
           @add-player="addPlayer"
           @update-player="updatePlayer"
+          @update-score="updateScore"
+          @update-seeded="updateSeeded"
           @remove-player="removePlayer"
         />
-        <TeamSetup v-model:team-count="teamCount" :error="errorField === 'teams' ? error : ''" />
+        <TeamSetup
+          v-model:team-count="teamCount"
+          v-model:strategy="strategy"
+          :advanced="advanced"
+          :error="errorField === 'teams' ? error : ''"
+        />
       </form>
 
-      <TeamResults v-if="teams.length" :teams="teams" />
+      <template v-if="result">
+        <TeamResults :key="generation" :result="result" />
+        <TournamentBracket v-show="advanced" :key="generation" :team-count="result.teams.length" />
+      </template>
     </main>
 
     <footer>Made for playing together <span aria-hidden="true">✦</span></footer>
